@@ -10,20 +10,36 @@ Mobile application for farmers to:
 
 ## Tech Stack
 - Flutter
-- Firebase (Auth, Firestore, Cloud Messaging)
+- Firebase (Auth, Firestore, Cloud Messaging) — integration ready
 - Google Maps Flutter
-- Real-time location updates
+- Provider for state management
 
-## Key Screens (planned)
-1. Login / Registration
-2. Dashboard - Map view with cattle markers
-3. Boundary management
-4. Alerts list
-5. Individual cattle details (location history, sensors)
-6. Settings
+## Current Status
+Starter frontend with:
+- Login screen
+- Bottom navigation (Map, Alerts, Boundaries, Settings)
+- Dashboard with cattle list + map placeholder
+- Mock data (3 cattle, sample alerts)
+- Cattle detail view
 
 ## Setup
 ```bash
-flutter create gopala_app
-# Add dependencies: firebase_core, cloud_firestore, google_maps_flutter, etc.
+cd app
+flutter pub get
+flutter run
 ```
+
+## Next Steps
+- Integrate Firebase Auth + Firestore
+- Add real Google Maps with cattle markers
+- Implement geofence drawing
+- Connect to ESP32 collar data
+- Push notifications
+
+## Key Screens
+1. Login / Registration
+2. Dashboard — Map view with cattle markers
+3. Boundary management
+4. Alerts list
+5. Individual cattle details
+6. Settings
