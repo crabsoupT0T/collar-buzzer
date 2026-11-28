@@ -97,5 +97,4 @@ collar-buzzer/
 3. “Virtual fencing in remote boreal forests: Performance of commercially available GPS collars for free-ranging cattle,” Animal Biotelemetry, vol. 12, Art. no. 33, 2024.
 4. F. Montalván et al., “Technologies and solutions for cattle tracking: A review of the state of the art,” Sensors, vol. 24, no. 19, Art. no. 6486, 2024.
 
----
-*Project based on Team Ravana's presentation for VIDYUTSPANDA / Neuronix.*
+
