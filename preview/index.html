@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gopala - Live Preview</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, -apple-system, sans-serif; background: #f5f5f5; color: #333; }
+  .phone { max-width: 390px; margin: 20px auto; background: white; border-radius: 24px; box-shadow: 0 10px 40px rgba(0,0,0,0.15); overflow: hidden; min-height: 700px; display: flex; flex-direction: column; }
+  .appbar { background: #2E7D32; color: white; padding: 16px; text-align: center; font-weight: 600; font-size: 18px; }
+  .content { flex: 1; overflow-y: auto; padding: 12px; }
+  .search { width: 100%; padding: 12px 16px; border: 1px solid #ddd; border-radius: 12px; margin-bottom: 12px; font-size: 15px; }
+  .filters { display: flex; gap: 8px; margin-bottom: 12px; }
+  .chip { padding: 6px 14px; border-radius: 20px; background: #eee; border: none; cursor: pointer; font-size: 13px; }
+  .chip.active { background: #2E7D32; color: white; }
+  .map-placeholder { background: #e8f5e9; border: 1px solid #c8e6c9; border-radius: 16px; height: 200px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #2E7D32; margin-bottom: 12px; }
+  .cattle-card { background: white; border-radius: 12px; padding: 12px; margin-bottom: 8px; display: flex; align-items: center; gap: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); cursor: pointer; }
+  .avatar { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; color: white; }
+  .avatar.safe { background: #4CAF50; }
+  .avatar.alert { background: #FF9800; }
+  .cattle-info { flex: 1; }
+  .cattle-info h3 { font-size: 16px; margin-bottom: 2px; }
+  .cattle-info p { font-size: 13px; color: #666; }
+  .status-icon { font-size: 20px; }
+  .nav { display: flex; border-top: 1px solid #eee; background: white; }
+  .nav-item { flex: 1; text-align: center; padding: 12px 0; font-size: 12px; color: #666; cursor: pointer; }
+  .nav-item.active { color: #2E7D32; font-weight: 600; }
+  .nav-item span { display: block; font-size: 20px; margin-bottom: 2px; }
+  .screen { display: none; }
+  .screen.active { display: block; }
+  .alert-card { background: white; border-radius: 12px; padding: 12px; margin-bottom: 8px; display: flex; gap: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+  .alert-card.unread { background: #fff3e0; }
+  .boundary-card { background: white; border-radius: 12px; padding: 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+  .fab { position: fixed; bottom: 80px; right: calc(50% - 175px); background: #2E7D32; color: white; border: none; padding: 12px 20px; border-radius: 24px; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+  .login { text-align: center; padding: 40px 20px; }
+  .login input { width: 100%; padding: 14px; margin: 10px 0; border: 1px solid #ddd; border-radius: 8px; font-size: 15px; }
+  .login button { width: 100%; padding: 14px; background: #2E7D32; color: white; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; margin-top: 10px; }
+  .stat { display: flex; justify-content: space-between; padding: 14px 0; border-bottom: 1px solid #eee; }
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="appbar" id="appbar">Gopala</div>
+  <div class="content" id="content">
+    <div id="login" class="screen active">
+      <div class="login">
+        <div style="font-size: 64px; margin-bottom: 10px;">🐄</div>
+        <h1>Gopala</h1>
+        <p style="color:#666; margin-bottom:30px;">Smart Cattle Monitoring</p>
+        <input type="email" placeholder="Email" value="farmer@gopala.app">
+        <input type="password" placeholder="Password" value="password">
+        <button onclick="login()">Login</button>
+      </div>
+    </div>
+    <div id="dashboard" class="screen">
+      <input class="search" placeholder="Search cattle or tag..." oninput="filterCattle()">
+      <div class="filters">
+        <button class="chip active" onclick="setFilter('All', this)">All</button>
+        <button class="chip" onclick="setFilter('Safe', this)">Safe</button>
+        <button class="chip" onclick="setFilter('Alert', this)">Alert</button>
+      </div>
+      <div class="map-placeholder">
+        <div style="font-size:48px;">🗺️</div>
+        <div style="font-weight:600; margin-top:8px;">Live Map</div>
+        <div style="font-size:13px; color:#666;">Cattle markers & geofences</div>
+      </div>
+      <div id="cattle-list"></div>
+    </div>
+    <div id="alerts" class="screen">
+      <div id="alerts-list"></div>
+    </div>
+    <div id="boundaries" class="screen">
+      <div class="boundary-card"><div><strong>North Pasture</strong><br><small>2 cattle inside</small></div><input type="checkbox" checked></div>
+      <div class="boundary-card"><div><strong>East Boundary</strong><br><small>1 cattle inside</small></div><input type="checkbox" checked></div>
+      <div class="boundary-card"><div><strong>Home Paddock</strong><br><small>0 cattle inside</small></div><input type="checkbox"></div>
+      <button class="fab" onclick="alert('New boundary editor coming soon')">+ New Boundary</button>
+    </div>
+    <div id="settings" class="screen">
+      <div style="background:#2E7D32; color:white; padding:20px; text-align:center; margin:-12px -12px 20px;">
+        <div style="width:60px;height:60px;background:white;border-radius:50%;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;color:#2E7D32;font-size:28px;">F</div>
+        <div>Farmer Account</div>
+        <small>farmer@gopala.app</small>
+      </div>
+      <div class="stat"><span>Push Notifications</span><input type="checkbox" checked></div>
+      <div class="stat"><span>Update Interval</span><span>5 min</span></div>
+      <div class="stat"><span>Low Battery Alert</span><input type="checkbox" checked></div>
+      <div style="margin-top:30px; text-align:center;"><button onclick="logout()" style="padding:10px 30px; background:#c62828; color:white; border:none; border-radius:8px; cursor:pointer;">Logout</button></div>
+    </div>
+    <div id="details" class="screen">
+      <div id="details-content" style="text-align:center;"></div>
+    </div>
+  </div>
+  <div class="nav" id="nav" style="display:none;">
+    <div class="nav-item active" onclick="show('dashboard')"><span>🗺️</span>Map</div>
+    <div class="nav-item" onclick="show('alerts')"><span>🔔</span>Alerts</div>
+    <div class="nav-item" onclick="show('boundaries')"><span>🚧</span>Boundaries</div>
+    <div class="nav-item" onclick="show('settings')"><span>⚙️</span>Settings</div>
+  </div>
+</div>
+<script>
+const cattle = [
+  {id:'c1', name:'Lakshmi', tag:'GOP-001', activity:'Grazing', battery:85, status:'Safe', temp:38.5, last:'08:42'},
+  {id:'c2', name:'Nandi', tag:'GOP-002', activity:'Resting', battery:62, status:'Alert', temp:39.1, last:'08:46'},
+  {id:'c3', name:'Kamadhenu', tag:'GOP-003', activity:'Walking', battery:91, status:'Safe', temp:38.2, last:'08:35'},
+  {id:'c4', name:'Ganga', tag:'GOP-004', activity:'Grazing', battery:44, status:'Safe', temp:38.8, last:'08:30'},
+];
+const alerts = [
+  {cattle:'Nandi', type:'Boundary Breach', msg:'Nandi crossed the eastern boundary', time:'08:35', high:true, unread:true},
+  {cattle:'Lakshmi', type:'Low Battery', msg:'Battery at 20% - charge recommended', time:'06:40', high:false, unread:false},
+  {cattle:'Ganga', type:'High Temperature', msg:'Temperature elevated to 39.4°C', time:'03:50', high:false, unread:true},
+];
+let filter = 'All';
+function renderCattle() {
+  const list = document.getElementById('cattle-list');
+  const filtered = cattle.filter(c => filter === 'All' || c.status === filter);
+  list.innerHTML = filtered.map(c => `
+    <div class="cattle-card" onclick="showDetails('${c.id}')">
+      <div class="avatar ${c.status.toLowerCase()}">${c.name[0]}</div>
+      <div class="cattle-info">
+        <h3>${c.name}</h3>
+        <p>${c.tag} • ${c.activity} • ${c.battery}%</p>
+      </div>
+      <div class="status-icon">${c.status === 'Alert' ? '⚠️' : '✅'}</div>
+    </div>
+  `).join('');
+}
+function renderAlerts() {
+  document.getElementById('alerts-list').innerHTML = alerts.map(a => `
+    <div class="alert-card ${a.unread ? 'unread' : ''}">
+      <div style="font-size:24px;">${a.high ? '⚠️' : 'ℹ️'}</div>
+      <div>
+        <strong>${a.type}</strong><br>
+        <small>${a.cattle}: ${a.msg}</small><br>
+        <small style="color:#888;">${a.time}</small>
+      </div>
+    </div>
+  `).join('');
+}
+function showDetails(id) {
+  const c = cattle.find(x => x.id === id);
+  document.getElementById('details-content').innerHTML = `
+    <div class="avatar ${c.status.toLowerCase()}" style="width:80px;height:80px;font-size:32px;margin:10px auto;">${c.name[0]}</div>
+    <h2>${c.name}</h2>
+    <p style="color:#666;">${c.tag}</p>
+    <div style="text-align:left; margin-top:20px;">
+      <div class="stat"><span>Status</span><strong>${c.status}</strong></div>
+      <div class="stat"><span>Activity</span><strong>${c.activity}</strong></div>
+      <div class="stat"><span>Temperature</span><strong>${c.temp}°C</strong></div>
+      <div class="stat"><span>Battery</span><strong>${c.battery}%</strong></div>
+      <div class="stat"><span>Last Seen</span><strong>${c.last}</strong></div>
+    </div>
+    <button onclick="show('dashboard')" style="margin-top:20px; padding:12px 30px; background:#2E7D32; color:white; border:none; border-radius:8px; cursor:pointer;">Back to Map</button>
+  `;
+  show('details');
+  document.getElementById('appbar').textContent = c.name;
+}
+function setFilter(f, el) {
+  filter = f;
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  renderCattle();
+}
+function show(screen) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(screen).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const titles = {dashboard:'Gopala Live', alerts:'Alerts', boundaries:'Virtual Boundaries', settings:'Settings', details:'Details'};
+  document.getElementById('appbar').textContent = titles[screen] || 'Gopala';
+  if (screen !== 'login' && screen !== 'details') {
+    document.getElementById('nav').style.display = 'flex';
+  }
+}
+function login() {
+  show('dashboard');
+  document.getElementById('nav').style.display = 'flex';
+  renderCattle();
+  renderAlerts();
+}
+function logout() {
+  show('login');
+  document.getElementById('nav').style.display = 'none';
+  document.getElementById('appbar').textContent = 'Gopala';
+}
+renderCattle();
+renderAlerts();
+</script>
+</body>
+</html>
