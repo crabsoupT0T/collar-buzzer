@@ -7,6 +7,8 @@ class AppState extends ChangeNotifier {
   List<Cattle> cattleList = [];
   List<AlertItem> alerts = [];
   String selectedCattleId = '';
+  String searchQuery = '';
+  String statusFilter = 'All'; // All, Safe, Alert
 
   AppState() {
     _loadMockData();
@@ -24,6 +26,7 @@ class AppState extends ChangeNotifier {
         temperature: 38.5,
         activity: 'Grazing',
         status: 'Safe',
+        lastSeen: DateTime.now().subtract(const Duration(minutes: 3)),
       ),
       Cattle(
         id: 'c2',
@@ -35,6 +38,7 @@ class AppState extends ChangeNotifier {
         temperature: 39.1,
         activity: 'Resting',
         status: 'Alert',
+        lastSeen: DateTime.now().subtract(const Duration(minutes: 1)),
       ),
       Cattle(
         id: 'c3',
@@ -46,6 +50,19 @@ class AppState extends ChangeNotifier {
         temperature: 38.2,
         activity: 'Walking',
         status: 'Safe',
+        lastSeen: DateTime.now().subtract(const Duration(minutes: 8)),
+      ),
+      Cattle(
+        id: 'c4',
+        name: 'Ganga',
+        tag: 'GOP-004',
+        latitude: 12.9800,
+        longitude: 77.5850,
+        battery: 44,
+        temperature: 38.8,
+        activity: 'Grazing',
+        status: 'Safe',
+        lastSeen: DateTime.now().subtract(const Duration(minutes: 15)),
       ),
     ];
 
@@ -57,6 +74,7 @@ class AppState extends ChangeNotifier {
         message: 'Nandi crossed the eastern boundary',
         time: DateTime.now().subtract(const Duration(minutes: 12)),
         severity: 'High',
+        isRead: false,
       ),
       AlertItem(
         id: 'a2',
@@ -65,8 +83,28 @@ class AppState extends ChangeNotifier {
         message: 'Battery at 20% - charge recommended',
         time: DateTime.now().subtract(const Duration(hours: 2)),
         severity: 'Medium',
+        isRead: true,
+      ),
+      AlertItem(
+        id: 'a3',
+        cattleName: 'Ganga',
+        type: 'High Temperature',
+        message: 'Temperature elevated to 39.4°C',
+        time: DateTime.now().subtract(const Duration(hours: 5)),
+        severity: 'Medium',
+        isRead: false,
       ),
     ];
+  }
+
+  List<Cattle> get filteredCattle {
+    return cattleList.where((c) {
+      final matchesSearch = searchQuery.isEmpty ||
+          c.name.toLowerCase().contains(searchQuery.toLowerCase()) ||
+          c.tag.toLowerCase().contains(searchQuery.toLowerCase());
+      final matchesStatus = statusFilter == 'All' || c.status == statusFilter;
+      return matchesSearch && matchesStatus;
+    }).toList();
   }
 
   void login() {
@@ -81,6 +119,27 @@ class AppState extends ChangeNotifier {
 
   void selectCattle(String id) {
     selectedCattleId = id;
+    notifyListeners();
+  }
+
+  void setSearch(String q) {
+    searchQuery = q;
+    notifyListeners();
+  }
+
+  void setStatusFilter(String f) {
+    statusFilter = f;
+    notifyListeners();
+  }
+
+  void markAlertRead(String id) {
+    final a = alerts.firstWhere((x) => x.id == id);
+    a.isRead = true;
+    notifyListeners();
+  }
+
+  void dismissAlert(String id) {
+    alerts.removeWhere((a) => a.id == id);
     notifyListeners();
   }
 }

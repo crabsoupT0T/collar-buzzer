@@ -11,25 +11,36 @@ class SettingsScreen extends StatelessWidget {
       appBar: AppBar(title: const Text('Settings')),
       body: ListView(
         children: [
-          const ListTile(
-            leading: Icon(Icons.person),
-            title: Text('Profile'),
-            subtitle: Text('Farmer account'),
+          const UserAccountsDrawerHeader(
+            accountName: Text('Farmer Account'),
+            accountEmail: Text('farmer@gopala.app'),
+            currentAccountPicture: CircleAvatar(child: Icon(Icons.person)),
+            decoration: BoxDecoration(color: Color(0xFF2E7D32)),
           ),
-          const Divider(),
           ListTile(
-            leading: const Icon(Icons.notifications),
-            title: const Text('Notifications'),
+            leading: const Icon(Icons.notifications_outlined),
+            title: const Text('Push Notifications'),
             trailing: Switch(value: true, onChanged: (_) {}),
           ),
           ListTile(
-            leading: const Icon(Icons.location_on),
-            title: const Text('Location Updates'),
+            leading: const Icon(Icons.timer_outlined),
+            title: const Text('Update Interval'),
             subtitle: const Text('Every 5 minutes'),
             trailing: const Icon(Icons.chevron_right),
             onTap: () {},
           ),
+          ListTile(
+            leading: const Icon(Icons.battery_charging_full),
+            title: const Text('Low Battery Alert'),
+            subtitle: const Text('Notify below 20%'),
+            trailing: Switch(value: true, onChanged: (_) {}),
+          ),
           const Divider(),
+          ListTile(
+            leading: const Icon(Icons.info_outline),
+            title: const Text('About Gopala'),
+            onTap: () {},
+          ),
           ListTile(
             leading: const Icon(Icons.logout),
             title: const Text('Logout'),

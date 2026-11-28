@@ -8,28 +8,58 @@ class AlertsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final alerts = context.watch<AppState>().alerts;
+    final state = context.watch<AppState>();
+    final alerts = state.alerts;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Alerts')),
+      appBar: AppBar(
+        title: const Text('Alerts'),
+        actions: [
+          if (alerts.any((a) => !a.isRead))
+            TextButton(
+              onPressed: () {
+                for (final a in alerts) {
+                  if (!a.isRead) state.markAlertRead(a.id);
+                }
+              },
+              child: const Text('Mark all read'),
+            ),
+        ],
+      ),
       body: alerts.isEmpty
-          ? const Center(child: Text('No alerts'))
+          ? const Center(child: Text('All clear — no alerts'))
           : ListView.builder(
+              padding: const EdgeInsets.all(12),
               itemCount: alerts.length,
               itemBuilder: (context, index) {
                 final a = alerts[index];
-                return Card(
-                  margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  child: ListTile(
-                    leading: Icon(
-                      a.severity == 'High' ? Icons.warning_amber : Icons.info,
-                      color: a.severity == 'High' ? Colors.red : Colors.orange,
-                    ),
-                    title: Text(a.type),
-                    subtitle: Text('${a.cattleName}: ${a.message}'),
-                    trailing: Text(
-                      DateFormat('HH:mm').format(a.time),
-                      style: const TextStyle(fontSize: 12),
+                final isHigh = a.severity == 'High';
+                return Dismissible(
+                  key: Key(a.id),
+                  background: Container(
+                    color: Colors.red,
+                    alignment: Alignment.centerRight,
+                    padding: const EdgeInsets.only(right: 20),
+                    child: const Icon(Icons.delete, color: Colors.white),
+                  ),
+                  onDismissed: (_) => state.dismissAlert(a.id),
+                  child: Card(
+                    color: a.isRead ? null : Colors.orange.shade50,
+                    child: ListTile(
+                      leading: Icon(
+                        isHigh ? Icons.warning_amber_rounded : Icons.info_outline,
+                        color: isHigh ? Colors.red : Colors.orange,
+                      ),
+                      title: Text(a.type, style: TextStyle(fontWeight: a.isRead ? FontWeight.normal : FontWeight.bold)),
+                      subtitle: Text('${a.cattleName}: ${a.message}'),
+                      trailing: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(DateFormat('HH:mm').format(a.time), style: const TextStyle(fontSize: 12)),
+                          if (!a.isRead) const Icon(Icons.circle, size: 8, color: Colors.blue),
+                        ],
+                      ),
+                      onTap: () => state.markAlertRead(a.id),
                     ),
                   ),
                 );

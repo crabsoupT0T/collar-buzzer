@@ -5,25 +5,37 @@ class BoundariesScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final boundaries = [
+      {'name': 'North Pasture', 'cows': 2, 'active': true},
+      {'name': 'East Boundary', 'cows': 1, 'active': true},
+      {'name': 'Home Paddock', 'cows': 0, 'active': false},
+    ];
+
     return Scaffold(
       appBar: AppBar(title: const Text('Virtual Boundaries')),
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.fence, size: 64, color: Theme.of(context).colorScheme.primary),
-            const SizedBox(height: 16),
-            const Text('Draw and manage geofences', style: TextStyle(fontSize: 18)),
-            const SizedBox(height: 8),
-            const Text('Coming soon: interactive map boundary editor'),
-            const SizedBox(height: 24),
-            FilledButton.icon(
-              onPressed: () {},
-              icon: const Icon(Icons.add),
-              label: const Text('Create New Boundary'),
+      body: ListView.builder(
+        padding: const EdgeInsets.all(16),
+        itemCount: boundaries.length,
+        itemBuilder: (context, i) {
+          final b = boundaries[i];
+          return Card(
+            child: ListTile(
+              leading: Icon(Icons.fence, color: (b['active'] as bool) ? Colors.green : Colors.grey),
+              title: Text(b['name'] as String),
+              subtitle: Text('${b['cows']} cattle inside'),
+              trailing: Switch(
+                value: b['active'] as bool,
+                onChanged: (_) {},
+              ),
+              onTap: () {},
             ),
-          ],
-        ),
+          );
+        },
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () {},
+        icon: const Icon(Icons.add),
+        label: const Text('New Boundary'),
       ),
     );
   }

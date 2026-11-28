@@ -5,6 +5,7 @@ class AlertItem {
   final String message;
   final DateTime time;
   final String severity;
+  bool isRead;
 
   AlertItem({
     required this.id,
@@ -13,5 +14,6 @@ class AlertItem {
     required this.message,
     required this.time,
     required this.severity,
+    this.isRead = false,
   });
 }

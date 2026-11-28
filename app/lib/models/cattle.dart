@@ -8,6 +8,7 @@ class Cattle {
   final double temperature;
   final String activity;
   final String status;
+  final DateTime lastSeen;
 
   Cattle({
     required this.id,
@@ -19,5 +20,6 @@ class Cattle {
     required this.temperature,
     required this.activity,
     required this.status,
+    required this.lastSeen,
   });
 }
